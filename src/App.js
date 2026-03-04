@@ -1,23 +1,43 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
+  const [dogs, setDogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://dog.ceo/api/breeds/image/random/6")
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch dogs");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setDogs(data.message);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <p className="status">Loading dogs...</p>;
+  if (error) return <p className="status error">{error}</p>;
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="container">
+      <h1>Random Dogs</h1>
+
+      <div className="grid">
+        {dogs.map((dog, index) => (
+          <div className="card" key={index}>
+            <img src={dog} alt="dog" style={{width:"100%", borderRadius:"8px"}} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
